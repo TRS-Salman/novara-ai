@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Novara AI — an honest browser AI-agent demo. Local rule-based engine, not a real LLM. Summarise, plan, explain code, and brainstorm entirely on your device." />
+  <title>Novara AI — Local Demo Agent</title>
+  <link rel="stylesheet" href="src/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%236d5cff'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3EN%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <a class="skip-link" href="#composer-input">Skip to message box</a>
+  <div class="app">
+    <!-- Sidebar / tools panel -->
+    <aside class="sidebar" id="sidebar" aria-label="Tools and conversation panel">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">N</div>
+        <div>
+          <h1>Novara AI</h1>
+          <p class="brand-sub">Browser agent demo</p>
+        </div>
+        <button class="icon-btn sidebar-close" id="sidebar-close" type="button" aria-label="Close tools panel">×</button>
+      </div>
+
+      <p class="honesty-badge" role="note">
+        <span aria-hidden="true">●</span> Local demo engine — not a real LLM.
+        Replies are generated on your device.
+      </p>
+
+      <nav aria-label="Tool modes">
+        <h2 class="panel-title">Tools</h2>
+        <ul class="tool-list" id="tool-list">
+          <li><button type="button" class="tool-btn is-active" data-mode="chat" aria-pressed="true"><span aria-hidden="true">💬</span> General Chat <kbd>Alt+1</kbd></button></li>
+          <li><button type="button" class="tool-btn" data-mode="summarise" aria-pressed="false"><span aria-hidden="true">✂️</span> Summarise <kbd>Alt+2</kbd></button></li>
+          <li><button type="button" class="tool-btn" data-mode="plan" aria-pressed="false"><span aria-hidden="true">🗂️</span> Plan <kbd>Alt+3</kbd></button></li>
+          <li><button type="button" class="tool-btn" data-mode="code" aria-pressed="false"><span aria-hidden="true">🧑‍💻</span> Explain Code <kbd>Alt+4</kbd></button></li>
+          <li><button type="button" class="tool-btn" data-mode="brainstorm" aria-pressed="false"><span aria-hidden="true">💡</span> Brainstorm <kbd>Alt+5</kbd></button></li>
+        </ul>
+      </nav>
+
+      <section aria-labelledby="memory-title">
+        <h2 class="panel-title" id="memory-title">Session memory</h2>
+        <dl class="memory-box" id="memory-box">
+          <div><dt>Name</dt><dd id="memory-name">Not shared yet</dd></div>
+          <div><dt>Topic / goal</dt><dd id="memory-topic">Not shared yet</dd></div>
+          <div><dt>Turns</dt><dd id="memory-turns">0</dd></div>
+        </dl>
+        <p class="hint">Memory lives only in this tab. Clear the chat or close the page and it is gone.</p>
+      </section>
+
+      <section aria-labelledby="actions-title">
+        <h2 class="panel-title" id="actions-title">Conversation</h2>
+        <div class="action-row">
+          <button type="button" class="btn btn-ghost" id="export-btn">Export transcript</button>
+          <button type="button" class="btn btn-ghost" id="clear-btn">Clear chat</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-block" id="settings-open">⚙ Settings / connect a backend</button>
+      </section>
+
+      <section aria-labelledby="shortcuts-title" class="shortcuts">
+        <h2 class="panel-title" id="shortcuts-title">Keyboard shortcuts</h2>
+        <ul>
+          <li><kbd>Enter</kbd> send · <kbd>Shift+Enter</kbd> new line</li>
+          <li><kbd>Ctrl/⌘+K</kbd> focus message box</li>
+          <li><kbd>Alt+1</kbd>–<kbd>Alt+5</kbd> switch tool</li>
+          <li><kbd>Ctrl/⌘+Shift+L</kbd> clear chat</li>
+        </ul>
+      </section>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- Main chat -->
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open tools panel" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <div class="topbar-title">
+          <strong id="mode-title">General Chat</strong>
+          <span id="mode-subtitle">Ask, or tell me your name and what you are learning.</span>
+        </div>
+        <span class="engine-pill" title="Replies come from a local rule-based engine, not a large language model">Local demo engine — not a real LLM</span>
+      </header>
+
+      <section class="suggestions" aria-labelledby="suggestions-title">
+        <h2 id="suggestions-title" class="visually-hidden">Suggested prompts</h2>
+        <div class="chip-row" id="chip-row"></div>
+      </section>
+
+      <section class="chat" id="chat" aria-label="Conversation" aria-live="polite" aria-relevant="additions">
+        <div class="empty-state" id="empty-state">
+          <div class="empty-mark" aria-hidden="true">N</div>
+          <h2>Hi, I am Novara.</h2>
+          <p>
+            I am an honest demo: a <strong>local rule-based engine</strong>, not a real LLM.
+            I can summarise text, build plans, explain code, brainstorm ideas, and help
+            with maths, units, and dates — all on your device, with no data sent anywhere.
+          </p>
+          <p class="hint">Try a suggested prompt above, or type <strong>help</strong>.</p>
+        </div>
+      </section>
+
+      <form class="composer" id="composer" aria-label="Send a message">
+        <label class="visually-hidden" for="composer-input">Message Novara</label>
+        <textarea
+          id="composer-input"
+          rows="2"
+          maxlength="4000"
+          placeholder="Message Novara… (Enter to send, Shift+Enter for a new line)"
+          aria-describedby="char-count composer-hint"
+        ></textarea>
+        <div class="composer-bar">
+          <span id="composer-hint" class="hint">Local demo — nothing you type leaves this device unless you connect a backend.</span>
+          <span id="char-count" class="char-count" aria-label="Character count">0 / 4000</span>
+          <button type="submit" class="btn btn-primary" id="send-btn">Send</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- Settings dialog -->
+  <div class="dialog-backdrop" id="settings-backdrop" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title" aria-describedby="settings-note">
+      <div class="dialog-head">
+        <h2 id="settings-title">Settings — connect a real model</h2>
+        <button class="icon-btn" id="settings-close" type="button" aria-label="Close settings">×</button>
+      </div>
+      <p id="settings-note" class="settings-note">
+        <strong>Demo intelligence is local.</strong> Novara's built-in replies come from a
+        rule-based engine in your browser — not a real LLM. For real model answers, point
+        Novara at <strong>your own secure backend</strong> (a server you control that holds
+        the provider API key and forwards requests). <strong>Never put an API key in browser
+        code or commit one to GitHub</strong> — anyone can read it. Settings below are kept
+        in memory for this tab only and are never saved to storage.
+      </p>
+      <form id="settings-form">
+        <label for="setting-endpoint">Backend endpoint URL</label>
+        <input id="setting-endpoint" type="url" inputmode="url" placeholder="https://your-server.example.com/api/chat" autocomplete="off" />
+        <p class="hint">Expected contract: POST JSON <code>{ "model": "...", "messages": [...] }</code> and return <code>{ "reply": "..." }</code> (OpenAI-style <code>choices[0].message.content</code> also works).</p>
+
+        <label for="setting-model">Model name</label>
+        <input id="setting-model" type="text" placeholder="e.g. your-model-name" autocomplete="off" />
+
+        <label for="setting-key">API key <span class="hint">(avoid — prefer a backend proxy)</span></label>
+        <input id="setting-key" type="password" placeholder="Session only — never stored" autocomplete="off" aria-describedby="key-warning" />
+        <p class="hint warning" id="key-warning">⚠ If you paste a key here it stays in memory for this tab only and is sent only to the endpoint above — but browser keys can leak. A backend proxy that holds the key server-side is the safe design.</p>
+
+        <label class="checkbox-row" for="setting-use-backend">
+          <input id="setting-use-backend" type="checkbox" />
+          Use backend for replies (falls back to the local demo engine if it fails)
+        </label>
+
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-ghost" id="settings-clear">Clear settings</button>
+          <button type="submit" class="btn btn-primary">Save for this session</button>
+        </div>
+        <p class="hint" id="settings-status" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

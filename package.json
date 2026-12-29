@@ -1,0 +1,25 @@
+{
+  "author": "Md Tayeafur Rahman Salman",
+  "description": "Novara AI \u2014 an honest browser AI-agent demo with a local rule-based engine (not a real LLM). Summarise, plan, explain code, and brainstorm entirely on your device.",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "chatbot",
+    "ai-agent",
+    "demo",
+    "javascript",
+    "no-build",
+    "accessibility"
+  ],
+  "license": "MIT",
+  "name": "novara-ai",
+  "private": true,
+  "scripts": {
+    "check": "node --check src/agent.js && node --check src/app.js && node --check tests/agent.test.js",
+    "start": "python3 -m http.server 8000",
+    "test": "node --test tests/agent.test.js"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

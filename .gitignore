@@ -1,0 +1,15 @@
+# Dependencies (this project has none, but keep the usual guardrails)
+node_modules/
+
+# Environment files and secrets — never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Logs and OS/editor noise
+*.log
+.DS_Store
+.idea/
+.vscode/
